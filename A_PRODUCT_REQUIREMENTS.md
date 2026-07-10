@@ -247,7 +247,7 @@ Autocomplete uses only exact and prefix stages. `emba` must return `embarrassed`
 
 `DECIDED`
 
-- Korean meaning search is independently toggleable and is off by default until its dataset is reviewed.
+- Verified deterministic Korean meaning search is independently toggleable and on by default.
 - The deterministic Korean dictionary runs before embeddings.
 - Korean records contain verified search terms, a short meaning, optional notes, and reviewer state.
 - A Korean result always shows the English NAI tag and why it matched.
@@ -266,6 +266,7 @@ deterministic candidates: embarrassed, blush, looking away, shy
 `DECIDED` architecture; thresholds are `RESEARCH DEFAULT`.
 
 - Model: `voyage-4-large`.
+- Voyage semantic search is off by default and enabled only by an explicit user opt-in.
 - Document embeddings: `input_type=document`, `output_dimension=1024`, normalized float vectors on the tag server.
 - Query embeddings: `input_type=query`, same model family and dimension.
 - The embedded document is richer than the tag name: canonical/display name, aliases, category, short English meaning, reviewed Korean meanings, related tags, and NAI-specific notes.
@@ -534,7 +535,7 @@ model: nai-diffusion-4-5-full
 mode: anime
 width x height: 1024 x 1024
 steps: 28
-prompt guidance / scale: 6.0
+prompt guidance / scale: 5.5
 sampler: k_euler_ancestral
 noise schedule: karras
 n_samples: 1
@@ -557,7 +558,7 @@ Seed and extra-noise seed are unsigned 32-bit values and must be persisted after
 
 The known working transport used raw `ucPreset: 3`, `params_version: 3`, and `uncond_scale: 1`. Keep raw transport IDs in metadata. The human label and whether `ucPreset: 3` should remain the clean-rebuild default are open in `I_OPEN_DECISIONS.md`.
 
-Official guidance recommends values around 5-6 and recommends Euler Ancestral or DPM++ 2M. The user's chosen default is 6.0 and Euler Ancestral.
+Official guidance recommends values around 5-6 and recommends Euler Ancestral or DPM++ 2M. The user's chosen default is 5.5 and Euler Ancestral.
 
 References:
 

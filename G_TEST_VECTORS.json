@@ -496,7 +496,7 @@
         "model": "nai-diffusion-4-5-full",
         "resolution": "1024x1024",
         "steps": 28,
-        "guidance": 6,
+        "guidance": 5.5,
         "sampler": "k_euler_ancestral",
         "noiseSchedule": "karras",
         "nSamples": 1,

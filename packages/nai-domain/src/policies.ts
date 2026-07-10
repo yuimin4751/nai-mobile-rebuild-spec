@@ -34,7 +34,7 @@ export function defaultGenerationSettings(): RuntimeGenerationSettings {
     width: 1024,
     height: 1024,
     steps: 28,
-    guidance: 6,
+    guidance: 5.5,
     sampler: "k_euler_ancestral",
     noiseSchedule: "karras",
     seed: null,

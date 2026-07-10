@@ -96,7 +96,7 @@ Query parameters:
 | `mode` | no | `autocomplete` or `dictionary`; default `dictionary` |
 | `categories` | no | comma-separated canonical categories |
 | `includeDeprecated` | no | boolean; default false |
-| `korean` | no | boolean; default false |
+| `korean` | no | boolean; default true for the verified deterministic dictionary |
 | `model` | no | model profile ID used only for NAI rename/evidence |
 | `limit` | no | 1-100; default 20, autocomplete hard max 12 |
 | `cursor` | no | opaque cursor returned by the server |
@@ -288,4 +288,3 @@ Requirements:
 - Never log prompts, images, NovelAI credentials, Voyage credentials, or private user overlays.
 - Request IDs are random and contain no user/device identifiers.
 - A private deployment may require an app/server token, but that token is separate from the NovelAI credential.
-

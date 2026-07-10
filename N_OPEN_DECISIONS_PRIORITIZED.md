@@ -1,32 +1,28 @@
 # N. Prioritized Open Decisions
 
-This reorganizes `I_OPEN_DECISIONS.md` and the conflicts discovered in the v1.2 UI board. A coder may implement a stated provisional fallback, but must not present it as a final user decision.
+This reorganizes `I_OPEN_DECISIONS.md` and the conflicts discovered in the v1.2 UI board. Resolved defaults are retained here as implementation records; remaining provisional fallbacks are not final user decisions.
 
-## 1. Decide before implementation starts
+## 1. Implementation-start defaults and decisions
 
-These choices affect defaults or core data boundaries. M0 reference behavior remains the provisional fallback until the user decides.
+These entries affect defaults or core data boundaries. Resolved entries below are authoritative.
 
 ### `PRE-01` New-document resolution default
 
-- Conflict: `1024x1024` in `GEN-001` vs `832x1216` in v1.2.
-- Provisional fallback: `1024x1024`.
-- Required update after decision: requirements, default factory, test vector, settings copy.
+- Resolved: the new-document default is `1024x1024`.
 
 ### `PRE-02` New-document CFG/guidance default
 
-- Conflict: `6.0` in `GEN-001` vs `5.0` in v1.2.
-- Provisional fallback: `6.0`.
+- Resolved: the new-document default is `5.5`; v1.2's `5.0` is illustrative.
 - Do not hardcode the visual label independently of domain settings.
 
 ### `PRE-03` Korean search initial toggle state
 
-- User previously required Korean meaning recommendation to be switchable because it may be unstable.
-- Provisional fallback: off.
+- Resolved: verified deterministic Korean search defaults to on and remains user-toggleable.
 - English canonical/alias autocomplete always works.
 
 ### `PRE-04` Semantic search initial state and label
 
-- Provisional fallback: off/unavailable unless a configured service exists.
+- Resolved default: Voyage semantic search is off and requires explicit opt-in plus a configured service.
 - “AI recommended tags” cannot be implemented as an unspecified mixture of an LLM, Voyage, Korean meanings, and co-occurrence.
 - Each enabled result needs a match type and provenance.
 

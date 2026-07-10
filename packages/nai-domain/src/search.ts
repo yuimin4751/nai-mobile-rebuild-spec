@@ -22,6 +22,9 @@ const MATCH_BASE: Readonly<Record<SearchMatchType, number>> = {
   semantic: 3000,
 };
 
+export const DEFAULT_KOREAN_SEARCH_ENABLED = true;
+export const DEFAULT_SEMANTIC_SEARCH_ENABLED = false;
+
 export function normalizeSearchText(value: string): string {
   return value
     .normalize("NFKC")
@@ -99,7 +102,7 @@ function candidateMatch(
   if (nai === normalizedQuery) return { matchType: "nai_text_exact", matchedText: record.naiText };
   const aliasExact = aliases.find((item) => item.normalized === normalizedQuery);
   if (aliasExact) return { matchType: "alias_exact", matchedText: aliasExact.raw };
-  if (options.koreanEnabled) {
+  if (options.koreanEnabled ?? DEFAULT_KOREAN_SEARCH_ENABLED) {
     const koreanExact = korean.find((item) => item.normalized === normalizedQuery);
     if (koreanExact) return { matchType: "korean_exact", matchedText: koreanExact.raw };
   }
@@ -109,7 +112,7 @@ function candidateMatch(
   }
   const aliasPrefix = aliases.find((item) => item.normalized.startsWith(normalizedQuery));
   if (aliasPrefix) return { matchType: "alias_prefix", matchedText: aliasPrefix.raw };
-  if (options.koreanEnabled) {
+  if (options.koreanEnabled ?? DEFAULT_KOREAN_SEARCH_ENABLED) {
     const koreanPrefix = korean.find((item) => item.normalized.startsWith(normalizedQuery));
     if (koreanPrefix) return { matchType: "korean_prefix", matchedText: koreanPrefix.raw };
   }

@@ -149,7 +149,7 @@ The example `masterpiece:1.2` shown in the panel is not valid v1 numeric syntax;
 | Estimated cost banner | `AssessGenerationCost` | Show class/reason; no exact Anlas number without authoritative formula. | `COST_PROFILE_UNAVAILABLE` |
 | Apply | one `PatchGenerationSettings` transaction | Revalidate the full settings object. | first blocking field error |
 
-Mockup selections `832x1216` and CFG `5.0` are not settled defaults.
+New documents default to `1024x1024` and CFG `5.5`; the mockup selections are illustrative.
 
 ## 6. UI-03 Tag search and dictionary
 

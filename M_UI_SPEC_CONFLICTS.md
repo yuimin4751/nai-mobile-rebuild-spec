@@ -6,16 +6,15 @@ The current v1.2 board contains ten panels and communicates layout intent, not a
 
 - Domain/test-vector default: `1024x1024` (`GEN-001`).
 - Mockups `UI-01`, `UI-02`, and `UI-09`: `832x1216` selected or shown as default.
-- Decision state: **open before implementation**.
-- Until decided: preserve `1024x1024` in conformance tests; treat `832x1216` as a selectable portrait preset, not the default.
+- Decision state: **resolved: `1024x1024` is the new-document default**.
+- Treat `832x1216` as a selectable portrait preset, not the default.
 
-## 2. CFG default: `6.0` vs `5.0`
+## 2. CFG default: `5.5` vs `5.0`
 
-- Domain/test-vector default: guidance `6` (`GEN-001`).
+- Domain/test-vector default: guidance `5.5` (`GEN-001`).
 - Mockups `UI-01`, `UI-02`, and `UI-09`: guidance/CFG `5.0`.
-- An older mockup used `5.5`; it is obsolete and has no authority.
-- Decision state: **open before implementation**.
-- Until decided: domain default remains `6`; UI must render the value from settings rather than hardcode a label.
+- Decision state: **resolved: the new-document default is `5.5`**.
+- UI must render the value from settings rather than hardcode the mockup's `5.0` label.
 
 ## 3. Model identity
 
@@ -25,10 +24,10 @@ The current v1.2 board contains ten panels and communicates layout intent, not a
 
 ## 4. Korean search default
 
-- Existing requirement: Korean meaning recommendation/search is optional and user-toggleable because it may be unstable.
+- Verified deterministic Korean meaning search is user-toggleable.
 - Mockups show Korean queries and meanings without showing the toggle state.
-- Decision state: **default is not yet confirmed**.
-- Safe implementation default: `koreanEnabled=false` until the user enables it; exact English/canonical search always remains available.
+- Decision state: **verified deterministic Korean search defaults to `koreanEnabled=true`**.
+- The user may turn it off; exact English/canonical search always remains available.
 - A disabled Korean query returns no fabricated tags and may offer the toggle (`KO-002`).
 
 ## 5. Semantic search default
