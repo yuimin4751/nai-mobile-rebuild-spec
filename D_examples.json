@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Non-UI domain examples for the Android clean rebuild",
+  "sourceReferences": [
+    {
+      "id": "src-danbooru-tags-snapshot",
+      "sourceKind": "danbooru",
+      "title": "Danbooru public tag and alias snapshot",
+      "url": "https://danbooru.donmai.us/",
+      "retrievedAt": "2026-07-10T00:00:00+09:00",
+      "redistributionStatus": "unknown_do_not_distribute",
+      "notes": "The Danbooru software BSD license is not asserted as the database-content license."
+    },
+    {
+      "id": "src-nax-v45",
+      "sourceKind": "nax",
+      "title": "NovelAI Tag Experiments",
+      "url": "https://nax.moe/",
+      "retrievedAt": "2026-07-10T00:00:00+09:00",
+      "licenseSpdx": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attributionText": "NovelAI Tag Experiments by u/Carlyone",
+      "redistributionStatus": "attribution_required"
+    },
+    {
+      "id": "src-user-preset-pack",
+      "sourceKind": "user",
+      "title": "Private 21-entry legacy preset pack",
+      "localPath": "assets/lb-xnai-illustration-presets-import.private.json",
+      "redistributionStatus": "private_user_asset_only"
+    }
+  ],
+  "tags": [
+    {
+      "id": "tag:embarrassed",
+      "canonicalName": "embarrassed",
+      "naiText": "embarrassed",
+      "normalizedKey": "embarrassed",
+      "category": "general",
+      "roles": ["expression"],
+      "postCount": 1300000,
+      "isDeprecated": false,
+      "sourceRefIds": ["src-danbooru-tags-snapshot"]
+    },
+    {
+      "id": "tag:looking_away",
+      "canonicalName": "looking_away",
+      "naiText": "looking away",
+      "normalizedKey": "looking_away",
+      "category": "general",
+      "roles": ["pose", "expression"],
+      "postCount": 2100000,
+      "isDeprecated": false,
+      "sourceRefIds": ["src-danbooru-tags-snapshot"]
+    },
+    {
+      "id": "tag:ratatatat74",
+      "canonicalName": "ratatatat74",
+      "naiText": "artist:ratatatat74",
+      "normalizedKey": "artist:ratatatat74",
+      "category": "artist",
+      "roles": ["other"],
+      "postCount": 0,
+      "isDeprecated": false,
+      "sourceRefIds": ["src-danbooru-tags-snapshot", "src-nax-v45"]
+    }
+  ],
+  "aliasExample": {
+    "id": "alias:clavicle",
+    "antecedent": "clavicle",
+    "normalizedAntecedent": "clavicle",
+    "consequentTagId": "tag:collarbone",
+    "status": "active",
+    "sourceRefId": "src-danbooru-tags-snapshot"
+  },
+  "koreanMeaningExamples": [
+    {
+      "id": "ko:embarrassed",
+      "tagId": "tag:embarrassed",
+      "locale": "ko",
+      "searchTerms": ["부끄러운", "당황한", "민망한", "창피한"],
+      "shortMeaning": "부끄럽거나 당황한 표정",
+      "reviewState": "verified",
+      "sourceRefId": "src-user-preset-pack"
+    },
+    {
+      "id": "ko:looking_away",
+      "tagId": "tag:looking_away",
+      "locale": "ko",
+      "searchTerms": ["시선을 피함", "고개를 돌림", "눈을 피함"],
+      "shortMeaning": "주요 대상이나 카메라에서 시선을 돌림",
+      "reviewState": "verified",
+      "sourceRefId": "src-user-preset-pack"
+    }
+  ],
+  "promptDocument": {
+    "schemaVersion": 1,
+    "id": "doc-demo-001",
+    "title": "비 오는 밤 인물",
+    "modelProfileId": "nai-diffusion-4-5-full",
+    "base": {
+      "positive": {
+        "raw": "1girl, solo, cowboy shot, embarrassed, blush, looking away, rain, night",
+        "revision": 4,
+        "diagnostics": [],
+        "lastEditedAt": "2026-07-10T01:00:00+09:00"
+      },
+      "negative": {
+        "raw": "text, logo, watermark, multiple views",
+        "revision": 2,
+        "diagnostics": [],
+        "lastEditedAt": "2026-07-10T01:00:00+09:00"
+      }
+    },
+    "characterMode": "none",
+    "characters": [],
+    "appliedPresets": [
+      {
+        "instanceId": "applied-demo-soft",
+        "presetId": "preset-demo-soft",
+        "presetRevisionId": "preset-demo-soft-r1",
+        "enabled": true,
+        "stackIndex": 0,
+        "appliedAt": "2026-07-10T01:01:00+09:00"
+      }
+    ],
+    "createdAt": "2026-07-10T00:50:00+09:00",
+    "updatedAt": "2026-07-10T01:01:00+09:00"
+  },
+  "tagBufferBeforeCommit": {
+    "id": "buffer-demo-001",
+    "target": {
+      "documentId": "doc-demo-001",
+      "channel": "positive",
+      "capturedRevision": 4,
+      "anchor": {
+        "kind": "append"
+      }
+    },
+    "items": [
+      {
+        "id": "buffer-item-1",
+        "tagId": "tag:embarrassed",
+        "naiText": "embarrassed",
+        "category": "general",
+        "weightSyntax": "plain",
+        "order": 0,
+        "selectedFrom": "dictionary"
+      },
+      {
+        "id": "buffer-item-2",
+        "tagId": "tag:looking_away",
+        "naiText": "looking away",
+        "category": "general",
+        "weightSyntax": "numeric",
+        "numericWeight": 1.2,
+        "order": 1,
+        "selectedFrom": "korean"
+      }
+    ],
+    "state": "open",
+    "openedAt": "2026-07-10T01:02:00+09:00"
+  },
+  "presetExample": {
+    "id": "preset-demo-soft",
+    "schemaVersion": 1,
+    "exactName": "예시 부드러운 인물",
+    "rawContent": "[Positive]\nsoft lighting, {prompt}\n\n[Negative]\nharsh contrast, {prompt}",
+    "rawNameContentSha256": "16927d0929b8a46944b0803cc3b1e1b2cd72f2ce92467bcb395a5979643c9d74",
+    "revisionId": "preset-demo-soft-r1",
+    "sourceRefIds": ["src-user-preset-pack"],
+    "kind": "style",
+    "derived": {
+      "parserVersion": "1.0.0",
+      "parseStatus": "valid",
+      "positiveTemplateRaw": "soft lighting, {prompt}",
+      "negativeTemplateRaw": "harsh contrast, {prompt}",
+      "positivePlaceholderCount": 1,
+      "negativePlaceholderCount": 1,
+      "positiveMergeMode": "placeholder",
+      "negativeMergeMode": "placeholder",
+      "artistTagCount": 0,
+      "absoluteArtistWeightSum": 0,
+      "diagnostics": [],
+      "riskCodes": []
+    },
+    "immutable": true,
+    "createdAt": "2026-07-10T00:00:00+09:00"
+  },
+  "presetCompositionExpected": {
+    "basePositive": "1girl, solo",
+    "baseNegative": "text, watermark",
+    "renderedPositive": "soft lighting, 1girl, solo",
+    "renderedNegative": "harsh contrast, text, watermark"
+  },
+  "artistProfile": {
+    "id": "artist-profile-ratatatat74",
+    "displayName": "ratatatat74",
+    "exactArtistTag": "artist:ratatatat74",
+    "canonicalTagId": "tag:ratatatat74",
+    "aliases": [],
+    "shortDescriptionKo": "선명한 캐릭터 중심 스타일을 시험할 때 쓰는 큐레이션 태그",
+    "useCases": ["인물 중심", "선명한 캐릭터", "프리셋 기준점"],
+    "risks": ["강한 작가 묶음과 함께 쓰면 얼굴 인상이 흔들릴 수 있음"],
+    "pairingNotes": "작가가 많은 프리셋에서는 0.8부터 시험",
+    "defaultWeight": 1.2,
+    "recommendedWeights": [
+      {
+        "weight": 0.8,
+        "label": "blend",
+        "context": "artist_heavy_preset",
+        "evidenceSourceRefIds": ["src-user-preset-pack"]
+      },
+      {
+        "weight": 1,
+        "label": "clear",
+        "context": "standalone",
+        "evidenceSourceRefIds": ["src-user-preset-pack"]
+      },
+      {
+        "weight": 1.2,
+        "label": "strong",
+        "context": "standalone",
+        "evidenceSourceRefIds": ["src-user-preset-pack", "src-nax-v45"]
+      }
+    ],
+    "representativeImages": [],
+    "experiments": [],
+    "reviewState": "curated_experimental",
+    "sourceRefIds": ["src-user-preset-pack", "src-nax-v45"]
+  },
+  "metadataExtraction": {
+    "schemaVersion": 1,
+    "id": "metadata-demo-001",
+    "sourceImageSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "extractionSource": "stealth_alpha",
+    "parserVersion": "1.0.0",
+    "signature": {
+      "present": true,
+      "status": "verified",
+      "signedHash": "example-signed-hash"
+    },
+    "positiveRaw": "1girl, solo, 1.2::artist:ratatatat74::, soft lighting",
+    "negativeRaw": "text, watermark",
+    "model": "nai-diffusion-4-5-full",
+    "action": "generate",
+    "seed": 2710136181,
+    "extraNoiseSeed": 2710136182,
+    "width": 1024,
+    "height": 1024,
+    "steps": 28,
+    "guidance": 6,
+    "cfgRescale": 0,
+    "sampler": "k_euler_ancestral",
+    "noiseSchedule": "karras",
+    "nSamples": 1,
+    "qualityToggle": false,
+    "ucPresetId": 3,
+    "dynamicThresholding": false,
+    "autoSmea": false,
+    "unknownFields": {},
+    "rawMetadata": {
+      "example": true
+    },
+    "diagnostics": [],
+    "extractedAt": "2026-07-10T01:10:00+09:00"
+  },
+  "metadataCandidates": [
+    {
+      "id": "candidate-artist-1",
+      "extractionId": "metadata-demo-001",
+      "kind": "artist",
+      "rawText": "1.2::artist:ratatatat74::",
+      "canonicalTagId": "tag:ratatatat74",
+      "proposedRole": "other",
+      "defaultSelected": false,
+      "reason": "Exact artist tag found in Positive metadata",
+      "confidence": "exact",
+      "decision": "pending"
+    },
+    {
+      "id": "candidate-lighting-1",
+      "extractionId": "metadata-demo-001",
+      "kind": "style_preset_token",
+      "rawText": "soft lighting",
+      "proposedRole": "lighting",
+      "defaultSelected": false,
+      "reason": "Reviewed lighting role",
+      "confidence": "exact",
+      "decision": "pending"
+    }
+  ],
+  "defaultGenerationSettings": {
+    "model": "nai-diffusion-4-5-full",
+    "mode": "anime",
+    "width": 1024,
+    "height": 1024,
+    "steps": 28,
+    "guidance": 6,
+    "sampler": "k_euler_ancestral",
+    "noiseSchedule": "karras",
+    "nSamples": 1,
+    "qualityToggle": false,
+    "seedMode": "random",
+    "cfgRescale": 0,
+    "dynamicThresholding": false,
+    "autoSmea": false,
+    "ucPresetId": 3
+  },
+  "freeExpectedCostAssessment": {
+    "state": "free_expected",
+    "profileId": "opus_free_single_v45:v1",
+    "reasons": [
+      "Resolution is in the user-approved free allowlist",
+      "Steps are 28 or lower",
+      "n_samples is 1",
+      "Operation is ordinary text-to-image"
+    ],
+    "requiresConfirmation": false
+  },
+  "legacyPresetInventory": [
+    "프리셋 창백",
+    "프리셋 아날",
+    "프리셋 유광",
+    "프리셋 커스텀 1",
+    "프리셋 라트",
+    "프리셋 깔끔",
+    "프리셋 아카",
+    "프리셋 닭장",
+    "프리셋 자글",
+    "프리셋 밝은 깔끔",
+    "프리셋 아카2",
+    "프리셋 도트",
+    "프리셋 2",
+    "프리셋 삽화 안정",
+    "프리셋 삽화 인물",
+    "프리셋 삽화 선명",
+    "프리셋 삽화 일상",
+    "프리셋 삽화 두명",
+    "프리셋 삽화 배경",
+    "프리셋 삽화 고밀도",
+    "프리셋 삽화 저오염"
+  ]
+}

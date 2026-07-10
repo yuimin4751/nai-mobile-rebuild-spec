@@ -1,0 +1,9 @@
+# Private or redistribution-unconfirmed source assets.
+assets/lb-xnai-illustration-presets-import.private.json
+sources/community/arca-preset-articles.private.txt
+
+# Local/editor noise.
+.DS_Store
+Thumbs.db
+*.tmp
+

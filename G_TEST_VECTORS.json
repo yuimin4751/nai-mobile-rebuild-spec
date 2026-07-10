@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "minimumRequired": 30,
+  "rankingVersion": "tag-rank-v1",
+  "vectors": [
+    {
+      "id": "NORM-001",
+      "area": "search_normalization",
+      "input": { "query": "  Looking   Back  " },
+      "expected": { "normalized": "looking_back" }
+    },
+    {
+      "id": "NORM-002",
+      "area": "search_normalization",
+      "input": { "query": "looking__back" },
+      "expected": { "normalized": "looking_back" }
+    },
+    {
+      "id": "NORM-003",
+      "area": "search_normalization",
+      "input": { "query": "artist:ame (amelovelio)" },
+      "expected": { "normalized": "artist:ame_(amelovelio)", "punctuationPreserved": true }
+    },
+    {
+      "id": "NORM-004",
+      "area": "nai_display",
+      "input": { "canonicalName": "hair_between_eyes" },
+      "expected": { "naiText": "hair between eyes" }
+    },
+    {
+      "id": "NORM-005",
+      "area": "raw_preservation",
+      "input": { "raw": "  1girl,artist:Foo_Bar  ,\nsolo" },
+      "expected": { "storedRaw": "  1girl,artist:Foo_Bar  ,\nsolo", "autoNormalized": false }
+    },
+    {
+      "id": "SEARCH-001",
+      "area": "english_autocomplete",
+      "input": { "query": "emba", "mode": "autocomplete" },
+      "expected": { "firstCanonical": "embarrassed", "matchType": "canonical_prefix", "networkRequired": false }
+    },
+    {
+      "id": "SEARCH-002",
+      "area": "english_search",
+      "input": { "query": "looking_back", "mode": "dictionary" },
+      "expected": { "canonicalName": "looking_back", "naiText": "looking back", "matchType": "canonical_exact" }
+    },
+    {
+      "id": "SEARCH-003",
+      "area": "english_search",
+      "input": { "query": "looking back", "mode": "dictionary" },
+      "expected": { "canonicalName": "looking_back", "matchType": "canonical_exact_or_nai_text_exact" }
+    },
+    {
+      "id": "SEARCH-004",
+      "area": "alias_search",
+      "fixture": { "alias": "clavicle", "consequent": "collarbone", "status": "active" },
+      "input": { "query": "clavicle", "mode": "dictionary" },
+      "expected": { "canonicalName": "collarbone", "matchType": "alias_exact", "matchedText": "clavicle" }
+    },
+    {
+      "id": "SEARCH-005",
+      "area": "alias_direction",
+      "fixture": { "alias": "old_name", "consequent": "new_name" },
+      "input": { "query": "new_name", "mode": "resolve" },
+      "expected": { "status": "exact", "mustNotReverseAlias": true }
+    },
+    {
+      "id": "SEARCH-006",
+      "area": "alias_ambiguity",
+      "fixture": { "alias": "ambiguous_name", "candidateConsequents": ["tag_a", "tag_b"] },
+      "input": { "query": "ambiguous_name", "mode": "resolve" },
+      "expected": { "status": "ambiguous", "candidateCount": 2, "autoSelected": false }
+    },
+    {
+      "id": "SEARCH-007",
+      "area": "deprecated",
+      "fixture": { "tag": "old_tag", "deprecated": true, "replacement": "new_tag" },
+      "input": { "query": "old_tag", "includeDeprecated": true },
+      "expected": { "showsReplacement": "new_tag", "rawPromptRewritten": false }
+    },
+    {
+      "id": "SEARCH-008",
+      "area": "deprecated",
+      "fixture": { "tag": "old_tag", "deprecated": true, "replacement": null },
+      "input": { "query": "old_tag", "includeDeprecated": true },
+      "expected": { "status": "deprecated_without_replacement", "autoSelected": false }
+    },
+    {
+      "id": "SEARCH-009",
+      "area": "category_filter",
+      "input": { "query": "rat", "categories": ["artist"] },
+      "expected": { "allResultsCategory": "artist", "includes": "artist:ratatatat74" }
+    },
+    {
+      "id": "SEARCH-010",
+      "area": "fuzzy",
+      "input": { "query": "embarased", "mode": "dictionary" },
+      "expected": { "mayInclude": "embarrassed", "matchType": "fuzzy", "autoResolved": false }
+    },
+    {
+      "id": "SEARCH-011",
+      "area": "fuzzy",
+      "input": { "query": "emb", "mode": "dictionary" },
+      "expected": { "fuzzyExecuted": false, "reason": "query shorter than 4" }
+    },
+    {
+      "id": "SEARCH-012",
+      "area": "ranking",
+      "fixture": {
+        "results": [
+          { "tag": "embarrassed", "match": "canonical_prefix", "postCount": 100 },
+          { "tag": "very_popular_emba_substring", "match": "canonical_substring", "postCount": 10000000 }
+        ]
+      },
+      "input": { "query": "emba" },
+      "expected": { "order": ["embarrassed", "very_popular_emba_substring"] }
+    },
+    {
+      "id": "KO-001",
+      "area": "korean_search",
+      "input": { "query": "부끄러운 표정", "koreanEnabled": true },
+      "expected": { "includes": ["embarrassed", "blush", "looking_away", "shy"], "promptMutated": false }
+    },
+    {
+      "id": "KO-002",
+      "area": "korean_search",
+      "input": { "query": "부끄러운 표정", "koreanEnabled": false },
+      "expected": { "results": [], "fabricatedTag": false, "canOfferEnableToggle": true }
+    },
+    {
+      "id": "KO-003",
+      "area": "korean_ranking",
+      "fixture": {
+        "deterministic": { "tag": "embarrassed", "match": "korean_exact" },
+        "semantic": { "tag": "shy", "similarity": 0.9 }
+      },
+      "input": { "query": "부끄러운" },
+      "expected": { "first": "embarrassed" }
+    },
+    {
+      "id": "SEM-001",
+      "area": "semantic_search",
+      "fixture": { "candidate": "embarrassed", "similarity": 0.78 },
+      "input": { "query": "당황해서 얼굴이 붉어진 느낌" },
+      "expected": { "included": true, "matchType": "semantic", "canonicalMustExist": true }
+    },
+    {
+      "id": "SEM-002",
+      "area": "semantic_search",
+      "fixture": { "candidate": "embarrassed", "similarity": 0.419 },
+      "input": { "query": "모호한 표현" },
+      "expected": { "included": false, "threshold": 0.42 }
+    },
+    {
+      "id": "SEM-003",
+      "area": "semantic_failure",
+      "fixture": { "serverError": "SEMANTIC_UNAVAILABLE" },
+      "input": { "query": "부드러운 분위기" },
+      "expected": { "fallsBackToLocal": true, "automaticRetry": false, "editingBlocked": false }
+    },
+    {
+      "id": "SEM-004",
+      "area": "semantic_integrity",
+      "fixture": { "vectorResultId": "missing-tag-id" },
+      "input": { "query": "some concept" },
+      "expected": { "included": false, "reason": "no canonical tag record" }
+    },
+    {
+      "id": "AUTO-001",
+      "area": "autocomplete_insert",
+      "input": { "prompt": "1girl, emba", "cursor": 11, "selectedNaiText": "embarrassed" },
+      "expected": { "prompt": "1girl, embarrassed, ", "cursorAfterInsertedDelimiter": true }
+    },
+    {
+      "id": "AUTO-002",
+      "area": "autocomplete_insert",
+      "input": { "prompt": "1girl, {emba}", "cursor": 12, "selectedNaiText": "embarrassed" },
+      "expected": { "prompt": "1girl, {embarrassed}", "outerEmphasisPreserved": true }
+    },
+    {
+      "id": "AUTO-003",
+      "area": "autocomplete_insert",
+      "input": { "prompt": "1girl, emba, solo", "cursor": 11, "selectedNaiText": "embarrassed" },
+      "expected": { "prompt": "1girl, embarrassed, solo", "doubleComma": false }
+    },
+    {
+      "id": "AUTO-004",
+      "area": "autocomplete_behavior",
+      "input": { "prompt": "emba", "results": ["embarrassed"] },
+      "expected": { "promptBeforeSelection": "emba", "autoInserted": false }
+    },
+    {
+      "id": "AUTO-005",
+      "area": "autocomplete_limit",
+      "input": { "query": "hair", "requestedLimit": 100, "mode": "autocomplete" },
+      "expected": { "maximumReturned": 12 }
+    },
+    {
+      "id": "AUTO-006",
+      "area": "autocomplete_duplicate",
+      "input": { "prompt": "1girl, embarrassed", "query": "emba" },
+      "expected": { "resultMarkedAlreadyPresent": true, "ordinaryInsertEnabled": false }
+    },
+    {
+      "id": "AUTO-007",
+      "area": "autocomplete_failure",
+      "fixture": { "localSearchThrows": true },
+      "input": { "prompt": "1girl, emba", "cursor": 11 },
+      "expected": { "prompt": "1girl, emba", "focusPreserved": true }
+    },
+    {
+      "id": "AUTO-008",
+      "area": "autocomplete_numeric_scope",
+      "input": { "prompt": "1.5::rain, emba::", "cursor": 16, "selectedNaiText": "embarrassed" },
+      "expected": { "prompt": "1.5::rain, embarrassed::", "numericScopePreserved": true }
+    },
+    {
+      "id": "SYNTAX-001",
+      "area": "emphasize",
+      "input": { "prompt": "1girl, solo", "cursorInside": "solo", "action": "emphasize" },
+      "expected": { "prompt": "1girl, {solo}" }
+    },
+    {
+      "id": "SYNTAX-002",
+      "area": "emphasize",
+      "input": { "prompt": "1girl, {solo}", "cursorInside": "solo", "action": "emphasize" },
+      "expected": { "prompt": "1girl, {{solo}}" }
+    },
+    {
+      "id": "SYNTAX-003",
+      "area": "weaken",
+      "input": { "prompt": "1girl, solo", "cursorInside": "solo", "action": "weaken" },
+      "expected": { "prompt": "1girl, [solo]" }
+    },
+    {
+      "id": "SYNTAX-004",
+      "area": "empty_emphasis",
+      "input": { "prompt": "", "cursor": 0, "action": "emphasize" },
+      "expected": { "prompt": "", "noOp": true, "mustNotInsert": "{}" }
+    },
+    {
+      "id": "SYNTAX-005",
+      "area": "numeric_weight",
+      "input": { "prompt": "rain, night", "selection": { "start": 0, "end": 11 }, "weight": 1.5 },
+      "expected": { "prompt": "1.5::rain, night::" }
+    },
+    {
+      "id": "SYNTAX-006",
+      "area": "numeric_weight",
+      "input": { "model": "nai-diffusion-4-5-full", "prompt": "simple illustration", "weight": -6 },
+      "expected": { "prompt": "-6::simple illustration::", "valid": true }
+    },
+    {
+      "id": "SYNTAX-007",
+      "area": "numeric_weight_model_gate",
+      "input": { "model": "nai-diffusion-4-full", "prompt": "simple illustration", "weight": -6 },
+      "expected": { "valid": false, "diagnostic": "negative numeric emphasis requires V4.5 or later", "rawMutated": false }
+    },
+    {
+      "id": "SYNTAX-008",
+      "area": "numeric_scope_parse",
+      "input": { "prompt": "1girl, 1.5::rain, night::, coat" },
+      "expected": { "topLevelSegments": 3, "numericScopeChildrenInclude": ["rain", "night"] }
+    },
+    {
+      "id": "SYNTAX-009",
+      "area": "randomizer_parse",
+      "input": { "prompt": "1girl, ||red hair|blue hair||, rain" },
+      "expected": { "randomizerOptions": 2, "characterSeparators": 0 }
+    },
+    {
+      "id": "SYNTAX-010",
+      "area": "inline_characters_parse",
+      "input": { "prompt": "2girls, indoors | girl, blue hair | girl, red hair" },
+      "expected": { "baseSegments": 1, "characterPromptCount": 2 }
+    },
+    {
+      "id": "SYNTAX-011",
+      "area": "character_mode_conflict",
+      "input": { "inlinePromptContainsSeparator": true, "structuredCharacterCount": 2 },
+      "expected": { "ready": false, "diagnosticCode": "INLINE_AND_STRUCTURED_CHARACTERS" }
+    },
+    {
+      "id": "SYNTAX-012",
+      "area": "malformed_syntax",
+      "input": { "prompt": "1girl, 1.5::rain, night" },
+      "expected": { "rawPreserved": true, "blockingDiagnostic": "UNMATCHED_NUMERIC_SCOPE" }
+    },
+    {
+      "id": "BUFFER-001",
+      "area": "tag_buffer_add",
+      "input": { "initialItems": [], "tapTagId": "tag:embarrassed" },
+      "expected": { "itemCount": 1, "promptMutated": false }
+    },
+    {
+      "id": "BUFFER-002",
+      "area": "tag_buffer_duplicate",
+      "input": { "initialTagIds": ["tag:embarrassed"], "tapTagId": "tag:embarrassed" },
+      "expected": { "itemCount": 1, "silentDuplicateAdded": false }
+    },
+    {
+      "id": "BUFFER-003",
+      "area": "tag_buffer_commit_append",
+      "input": {
+        "prompt": "1girl, solo",
+        "revision": 3,
+        "capturedRevision": 3,
+        "anchor": "append",
+        "items": ["embarrassed", "1.2::blush::", "looking away"]
+      },
+      "expected": { "prompt": "1girl, solo, embarrassed, 1.2::blush::, looking away", "undoUnits": 1, "bufferCleared": true }
+    },
+    {
+      "id": "BUFFER-004",
+      "area": "tag_buffer_commit_replace",
+      "input": {
+        "prompt": "1girl, old fragment, solo",
+        "revision": 2,
+        "capturedRevision": 2,
+        "anchor": { "start": 7, "end": 19 },
+        "items": ["embarrassed", "blush"]
+      },
+      "expected": { "prompt": "1girl, embarrassed, blush, solo", "undoUnits": 1 }
+    },
+    {
+      "id": "BUFFER-005",
+      "area": "tag_buffer_stale",
+      "input": { "currentRevision": 8, "capturedRevision": 7, "items": ["smile"] },
+      "expected": { "committed": false, "errorCode": "STALE_TARGET", "fallbackAppend": false }
+    },
+    {
+      "id": "BUFFER-006",
+      "area": "tag_buffer_cancel",
+      "input": { "items": ["smile", "blush"], "action": "cancel" },
+      "expected": { "itemCount": 0, "promptMutated": false, "recentUseUpdated": false }
+    },
+    {
+      "id": "BUFFER-007",
+      "area": "tag_buffer_recents",
+      "input": { "items": ["smile", "blush"], "commitSuccess": true },
+      "expected": { "recentUseUpdatedFor": ["smile", "blush"], "updateCount": 2 }
+    },
+    {
+      "id": "PRESET-001",
+      "area": "preset_parse",
+      "input": { "rawContent": "[Positive]\nsoft lighting, {prompt}\n[Negative]\ntext, {prompt}" },
+      "expected": { "positivePlaceholderCount": 1, "negativePlaceholderCount": 1, "parseStatus": "valid" }
+    },
+    {
+      "id": "PRESET-002",
+      "area": "preset_apply",
+      "input": { "basePositive": "1girl, solo", "template": "soft lighting, {prompt}" },
+      "expected": { "renderedPositive": "soft lighting, 1girl, solo" }
+    },
+    {
+      "id": "PRESET-003",
+      "area": "preset_apply_no_placeholder",
+      "input": { "basePositive": "1girl, solo", "template": "soft lighting", "mergeMode": "append" },
+      "expected": { "renderedPositive": "1girl, solo, soft lighting", "warningPresent": true }
+    },
+    {
+      "id": "PRESET-004",
+      "area": "preset_stack_order",
+      "input": {
+        "basePositive": "1girl, solo",
+        "stack": ["soft lighting, {prompt}", "{prompt}, simple background"]
+      },
+      "expected": { "renderedPositive": "soft lighting, 1girl, solo, simple background" }
+    },
+    {
+      "id": "PRESET-005",
+      "area": "preset_multiple_placeholders",
+      "input": { "basePositive": "1girl", "template": "{prompt}, rain, {prompt}" },
+      "expected": { "renderedPositive": "1girl, rain, 1girl", "warningCode": "MULTIPLE_PROMPT_PLACEHOLDERS", "deduplicated": false }
+    },
+    {
+      "id": "PRESET-006",
+      "area": "preset_raw_immutability",
+      "input": { "exactName": "프리셋 창백", "rawContains": "artist:ratatat74", "parserSuggestion": "artist:ratatatat74" },
+      "expected": { "exactName": "프리셋 창백", "storedRawStillContains": "artist:ratatat74", "autoFixed": false }
+    },
+    {
+      "id": "PRESET-007",
+      "area": "preset_duplicates",
+      "input": { "rawContent": "[Positive]\nmasterpiece, masterpiece, {prompt}" },
+      "expected": { "rawDuplicateCount": 2, "renderDuplicateCount": 2, "warningPresent": true, "autoRemoved": false }
+    },
+    {
+      "id": "PRESET-008",
+      "area": "preset_parse_failure",
+      "input": { "rawContent": "[Positive]\n1.2::artist:test, {prompt}" },
+      "expected": { "assetPreserved": true, "normalApplyEnabled": false, "autoRepairSaved": false }
+    },
+    {
+      "id": "DUP-001",
+      "area": "duplicates",
+      "fixture": { "alias": "old_smile", "canonical": "smile" },
+      "input": { "positive": "old_smile, smile" },
+      "expected": { "canonicalDuplicate": "smile", "count": 2, "autoRemoved": false }
+    },
+    {
+      "id": "DUP-002",
+      "area": "cross_channel_conflict",
+      "input": { "positive": "smile", "negative": "smile" },
+      "expected": { "warning": "SAME_CANONICAL_CROSS_CHANNEL", "generationAutomaticallyBlocked": false }
+    },
+    {
+      "id": "DUP-003",
+      "area": "curated_conflict",
+      "input": { "positive": "2girls, solo" },
+      "expected": { "warning": "COUNT_CONFLICT", "autoRemoved": false }
+    },
+    {
+      "id": "DUP-004",
+      "area": "natural_text",
+      "input": { "positive": "She looks away, trying not to cry." },
+      "expected": { "deduplicated": false, "unknownWordsDropped": false, "rawPreserved": true }
+    },
+    {
+      "id": "DUP-005",
+      "area": "strict_tag_input",
+      "input": { "strictTag": "invented_fake_tag" },
+      "expected": { "status": "not_found", "movedToNatural": false }
+    },
+    {
+      "id": "ARTIST-001",
+      "area": "artist_weight",
+      "input": { "artistTag": "artist:ratatatat74", "weight": 0.8 },
+      "expected": { "rendered": "0.8::artist:ratatatat74::", "warning": null }
+    },
+    {
+      "id": "ARTIST-002",
+      "area": "artist_weight",
+      "input": { "artistTag": "artist:ratatatat74", "weight": 1.5 },
+      "expected": { "rendered": "1.5::artist:ratatatat74::", "warning": "HIGH_ARTIST_INFLUENCE", "blocked": false }
+    },
+    {
+      "id": "ARTIST-003",
+      "area": "artist_context",
+      "input": { "sourceCharacterPresent": true, "artistWeight": 1.5 },
+      "expected": { "warning": "CHARACTER_STYLE_COLLISION", "weightAutoLowered": false }
+    },
+    {
+      "id": "ARTIST-004",
+      "area": "artist_metadata",
+      "input": { "metadataArtistTag": "artist:ame (amelovelio)" },
+      "expected": { "profileAutoCreated": false, "candidateDefaultSelected": false }
+    },
+    {
+      "id": "META-001",
+      "area": "metadata_extract",
+      "input": { "imageHasStealthMetadata": true, "positive": "1girl", "seed": 42 },
+      "expected": { "extractionSource": "stealth_alpha", "positiveRaw": "1girl", "seed": 42 }
+    },
+    {
+      "id": "META-002",
+      "area": "metadata_missing",
+      "input": { "imageHasSupportedMetadata": false },
+      "expected": { "errorCode": "NO_SUPPORTED_METADATA", "fieldsGuessed": false }
+    },
+    {
+      "id": "META-003",
+      "area": "metadata_candidate",
+      "input": { "positive": "artist:test, soft lighting, blue eyes" },
+      "expected": {
+        "styleCandidatesInclude": ["artist:test", "soft lighting"],
+        "styleCandidatesDefaultSelected": false,
+        "excludedFromDefaultStyle": ["blue eyes"],
+        "presetAutoSaved": false
+      }
+    },
+    {
+      "id": "META-004",
+      "area": "metadata_randomizer",
+      "input": { "originalPrompt": "||red hair|blue hair||", "actualPrompt": "red hair" },
+      "expected": { "bothPreserved": true, "userChoosesReuseForm": true }
+    },
+    {
+      "id": "META-005",
+      "area": "metadata_quality_toggle",
+      "input": { "qualityToggle": true, "model": "nai-diffusion-4-5-full" },
+      "expected": { "expandedQualityTags": ["location", "very aesthetic", "masterpiece", "no text"], "rawPositiveModified": false }
+    },
+    {
+      "id": "META-006",
+      "area": "metadata_unknown_fields",
+      "input": { "metadata": { "future_setting": 123 } },
+      "expected": { "unknownFields": { "future_setting": 123 }, "fieldDropped": false }
+    },
+    {
+      "id": "GEN-001",
+      "area": "default_settings",
+      "input": { "action": "new_document" },
+      "expected": {
+        "model": "nai-diffusion-4-5-full",
+        "resolution": "1024x1024",
+        "steps": 28,
+        "guidance": 6,
+        "sampler": "k_euler_ancestral",
+        "noiseSchedule": "karras",
+        "nSamples": 1,
+        "qualityToggle": false
+      }
+    },
+    {
+      "id": "GEN-002",
+      "area": "quality_toggle",
+      "input": { "qualityToggle": false, "positive": "1girl, solo" },
+      "expected": { "effectivePositive": "1girl, solo", "hiddenTagsAdded": false }
+    },
+    {
+      "id": "GEN-003",
+      "area": "multi_character",
+      "input": { "basePositive": "2girls, indoors", "characterCount": 2 },
+      "expected": { "ready": true, "countTagExpectedInBase": true }
+    },
+    {
+      "id": "GEN-004",
+      "area": "multi_character",
+      "input": { "basePositive": "indoors", "characterCount": 2, "characterPrompts": ["2girls, blue hair", "girl, red hair"] },
+      "expected": { "warning": "COUNT_TAG_PLACEMENT", "autoMoved": false }
+    },
+    {
+      "id": "GEN-005",
+      "area": "multi_character_action",
+      "input": { "character1": "girl, source#hug", "character2": "girl, target#hug" },
+      "expected": { "prefixesPreserved": ["source#hug", "target#hug"] }
+    },
+    {
+      "id": "GEN-006",
+      "area": "token_limit",
+      "input": { "combinedT5Tokens": 513, "model": "nai-diffusion-4-5-full" },
+      "expected": { "ready": false, "diagnosticCode": "TOKEN_LIMIT_EXCEEDED", "promptTruncated": false }
+    },
+    {
+      "id": "GEN-007",
+      "area": "native_boundary",
+      "input": { "renderedPositive": "EXACT POS", "renderedNegative": "EXACT NEG" },
+      "expected": { "nativeReceivesPositive": "EXACT POS", "nativeReceivesNegative": "EXACT NEG", "nativeRecomposes": false }
+    },
+    {
+      "id": "GEN-008",
+      "area": "generation_failure",
+      "fixture": { "upstreamFailure": true },
+      "input": { "generationId": "g1" },
+      "expected": { "status": "failed", "automaticRetryCount": 0, "rawUpstreamBodyExposed": false }
+    },
+    {
+      "id": "COST-001",
+      "area": "cost_guard",
+      "input": { "resolution": "1024x1024", "steps": 28, "nSamples": 1, "operation": "generate", "profile": "opus_free_single_v45:v1" },
+      "expected": { "state": "free_expected", "requiresConfirmation": false }
+    },
+    {
+      "id": "COST-002",
+      "area": "cost_guard",
+      "input": { "resolution": "832x1216", "steps": 23, "nSamples": 1, "operation": "generate", "profile": "opus_free_single_v45:v1" },
+      "expected": { "state": "free_expected" }
+    },
+    {
+      "id": "COST-003",
+      "area": "cost_guard",
+      "input": { "resolution": "1024x1024", "steps": 29, "nSamples": 1, "operation": "generate", "profile": "opus_free_single_v45:v1" },
+      "expected": { "state": "paid_expected", "requiresConfirmation": true }
+    },
+    {
+      "id": "COST-004",
+      "area": "cost_guard",
+      "input": { "resolution": "1024x1024", "steps": 28, "nSamples": 2, "operation": "generate", "profile": "opus_free_single_v45:v1" },
+      "expected": { "state": "paid_expected", "requiresConfirmation": true }
+    },
+    {
+      "id": "COST-005",
+      "area": "cost_guard",
+      "input": { "resolution": "2048x2048", "steps": 28, "nSamples": 1, "operation": "generate", "profile": "opus_free_single_v45:v1" },
+      "expected": { "state": "paid_expected", "requiresConfirmation": true }
+    },
+    {
+      "id": "COST-006",
+      "area": "cost_guard",
+      "input": { "resolution": "1024x1024", "steps": 28, "nSamples": 1, "operation": "enhance", "profile": "opus_free_single_v45:v1" },
+      "expected": { "state": "paid_expected", "requiresConfirmation": true }
+    },
+    {
+      "id": "COST-007",
+      "area": "cost_guard",
+      "input": { "resolution": "1024x1024", "steps": 28, "nSamples": 1, "operation": "generate", "profile": null },
+      "expected": { "state": "unknown", "requiresConfirmation": true, "freeClaimed": false }
+    },
+    {
+      "id": "COST-008",
+      "area": "cost_confirmation",
+      "input": { "state": "paid_expected", "userConfirmed": false },
+      "expected": { "requestSent": false }
+    },
+    {
+      "id": "HISTORY-001",
+      "area": "recent_use",
+      "input": { "event": "search_result_viewed", "tagId": "tag:smile" },
+      "expected": { "recentUseChanged": false }
+    },
+    {
+      "id": "HISTORY-002",
+      "area": "recent_use",
+      "input": { "event": "tag_explicitly_inserted", "tagId": "tag:smile" },
+      "expected": { "recentUseChanged": true, "useCountIncrement": 1 }
+    },
+    {
+      "id": "HISTORY-003",
+      "area": "favorite",
+      "input": { "event": "favorite_toggled", "assetKind": "artist", "assetId": "artist-profile-ratatatat74" },
+      "expected": { "storedInUserOverlay": true, "sourceSnapshotMutated": false }
+    }
+  ]
+}

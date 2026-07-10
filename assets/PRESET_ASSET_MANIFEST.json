@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-07-10T00:00:00+09:00",
+  "policy": {
+    "preserveExactName": true,
+    "preserveExactRawContent": true,
+    "automaticFix": false,
+    "automaticDeduplication": false,
+    "publicRedistributionApproved": false
+  },
+  "sources": [
+    {
+      "id": "legacy-private-21",
+      "title": "Private 21-entry illustration preset pack",
+      "sourceOriginNote": "Extracted from the user's original lorebook into a preset-only pack before this handoff.",
+      "copiedPath": "assets/lb-xnai-illustration-presets-import.private.json",
+      "sha256": "bf0407788ce82c4a411476ad4c0b2b99e8377a46b329ad56868a0135f64b7c4c",
+      "entryCount": 21,
+      "redistributionStatus": "private_user_asset_only"
+    },
+    {
+      "id": "arca-style-7",
+      "title": "NAI 4.5F 그림체 7종 공유",
+      "url": "https://arca.live/b/characterai/169757296",
+      "localSourcePath": "sources/community/arca-preset-articles.private.txt",
+      "entryCount": 7,
+      "redistributionStatus": "unknown_do_not_distribute",
+      "notes": "Private research reference. Creator permission/license was not established."
+    },
+    {
+      "id": "arca-common-base",
+      "title": "범용성 높은 그림프롬 작가/품질/네거 공유",
+      "url": "https://arca.live/b/aiart/147526067",
+      "localSourcePath": "sources/community/arca-preset-articles.private.txt",
+      "redistributionStatus": "unknown_do_not_distribute"
+    }
+  ],
+  "legacyPresets": [
+    { "exactName": "프리셋 창백", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 아날", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 유광", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 커스텀 1", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 라트", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 깔끔", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 아카", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 닭장", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 자글", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 밝은 깔끔", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 아카2", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 도트", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 2", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 안정", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 인물", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 선명", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 일상", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 두명", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 배경", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 고밀도", "sourceId": "legacy-private-21" },
+    { "exactName": "프리셋 삽화 저오염", "sourceId": "legacy-private-21" }
+  ],
+  "arcaStyleRecipes": [
+    { "exactName": "STYLE 01 : 범용 밀도", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" },
+    { "exactName": "STYLE 02 : 깔끔+라인", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" },
+    { "exactName": "STYLE 03 : 말랑+라인", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" },
+    { "exactName": "STYLE 04 : 깔끔+대비", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" },
+    { "exactName": "STYLE 05 : 자글자글+대비", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" },
+    { "exactName": "STYLE 06 : 자글자글 드로잉", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" },
+    { "exactName": "STYLE 07 : 부들부들 그림체", "sourceId": "arca-style-7", "commonBaseSourceId": "arca-common-base" }
+  ],
+  "researchWarnings": [
+    "The legacy pack may contain typo-like artist tags and duplicate fragments. Preserve them exactly and report diagnostics only.",
+    "The preset named 프리셋 창백 has known visual bias toward a specific orange-haired, red-eyed ponytail character; this is a user-observed behavior, not a parser error.",
+    "Background-heavy presets can reduce character priority; expose influence rather than automatically removing background tags.",
+    "NSFW and rating tags can materially affect style/quality and must not be hidden or downgraded automatically."
+  ]
+}
