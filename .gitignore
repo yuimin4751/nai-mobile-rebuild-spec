@@ -6,4 +6,5 @@ sources/community/arca-preset-articles.private.txt
 .DS_Store
 Thumbs.db
 *.tmp
-
+**/node_modules/
+**/dist/
