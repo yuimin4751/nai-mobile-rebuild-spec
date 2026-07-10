@@ -1,6 +1,9 @@
 -- K. Local Tag Database Schema
 -- Schema version: 1
--- SQLite minimum: 3.35 with FTS5 enabled.
+-- SQLite minimum: 3.37.0 with FTS5 and JSON functions enabled.
+-- STRICT tables were introduced in SQLite 3.37.0. Earlier engines are not a
+-- supported reader/writer for these databases.
+-- Reference: https://www.sqlite.org/stricttables.html
 --
 -- This file specifies TWO physical databases:
 --   1. source_snapshot.sqlite: immutable, versioned, atomically replaceable.
@@ -9,6 +12,26 @@
 -- Build tools execute SOURCE_SNAPSHOT_DB_BEGIN..END against source_snapshot.sqlite.
 -- App migrations execute USER_OVERLAY_DB_BEGIN..END against user_overlay.sqlite.
 -- The app opens user_overlay.sqlite as main and ATTACHes the verified snapshot as src.
+
+-- Android driver compatibility contract:
+--   * The runtime MUST report sqlite_version() >= 3.37.0.
+--   * The runtime MUST successfully create a TEMP STRICT table, create/drop an
+--     FTS5 virtual table, and evaluate json_valid('{}') = 1.
+--   * Android framework SQLite versions vary by OS release. If the platform
+--     engine fails any probe, the implementation MUST use a bundled SQLite
+--     driver satisfying this contract before opening either database.
+--   * V1 has no non-STRICT compatibility schema. Never strip STRICT, enable
+--     writable_schema, or silently downgrade constraints at runtime.
+--   * Capability failure is fatal for the tag repository and is reported as
+--     SQLITE_CAPABILITY_UNSUPPORTED before snapshot ATTACH or overlay migration.
+--
+-- Required startup probes (run on the exact connection/driver used by the app):
+--   SELECT sqlite_version();
+--   SELECT json_valid('{}');
+--   CREATE TEMP TABLE __strict_probe(value INTEGER) STRICT;
+--   DROP TABLE __strict_probe;
+--   CREATE VIRTUAL TABLE temp.__fts5_probe USING fts5(value);
+--   DROP TABLE temp.__fts5_probe;
 
 -- ============================================================================
 -- SOURCE_SNAPSHOT_DB_BEGIN

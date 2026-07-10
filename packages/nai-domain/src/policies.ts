@@ -1,5 +1,5 @@
 import { DomainError } from "./errors.js";
-import type { GenerationSettings, MetadataInput } from "./types.js";
+import type { MetadataDecodeInput, RuntimeGenerationSettings } from "./types.js";
 
 export function preserveRaw(value: string): { storedRaw: string; autoNormalized: false } {
   return { storedRaw: value, autoNormalized: false };
@@ -28,7 +28,7 @@ export function resolveAliasTargets(
   return { status: "not_found", candidates: [], autoSelected: false, mustNotReverseAlias: true };
 }
 
-export function defaultGenerationSettings(): GenerationSettings {
+export function defaultGenerationSettings(): RuntimeGenerationSettings {
   return {
     model: "nai-diffusion-4-5-full",
     width: 1024,
@@ -90,7 +90,7 @@ export function metadataArtistCandidate(artistTag: string): {
   return { artistTag, profileAutoCreated: false, candidateDefaultSelected: false };
 }
 
-export interface MetadataExtractionResult {
+export interface MetadataDecodeResult {
   extractionSource: string;
   positiveRaw?: string;
   negativeRaw?: string;
@@ -102,7 +102,7 @@ export interface MetadataExtractionResult {
   unknownFields: Record<string, unknown>;
 }
 
-export function extractMetadata(input: MetadataInput | null): MetadataExtractionResult {
+export function extractMetadata(input: MetadataDecodeInput | null): MetadataDecodeResult {
   if (!input?.source) {
     throw new DomainError("NO_SUPPORTED_METADATA", "No supported NovelAI metadata was found.");
   }

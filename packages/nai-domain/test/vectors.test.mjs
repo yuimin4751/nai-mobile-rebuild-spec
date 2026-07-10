@@ -31,6 +31,8 @@ import {
   lexicalSimilarity,
   maySendGeneration,
   metadataArtistCandidate,
+  mergeRuntimeGenerationSettings,
+  mergeRuntimeTagBuffer,
   normalizeSearchText,
   parsePreset,
   parsePrompt,
@@ -43,6 +45,13 @@ import {
   searchTags,
   semanticFailurePolicy,
   strictTagResolution,
+  toPublicMetadataExtraction,
+  toPublicPromptTarget,
+  toRuntimeGenerationSettings,
+  toRuntimePresetDocument,
+  toRuntimePromptDocument,
+  toRuntimePromptTarget,
+  toRuntimeTagBuffer,
   toNaiText,
   validateCharacterModes,
   validateMultiCharacterCount,
@@ -620,4 +629,190 @@ test("all G test vectors pass through the reference implementation", async (t) =
 test("fuzzy similarity implementation is not a prefix-only shortcut", () => {
   assert.ok(lexicalSimilarity("embarased", "embarrassed") >= 0.72);
   assert.ok(lexicalSimilarity("emb", "embarrassed") < 0.72);
+});
+
+test("tag buffer append emits exactly one delimiter at prompt boundaries", () => {
+  const cases = [
+    ["", "smile"],
+    ["1girl", "1girl, smile"],
+    ["1girl ", "1girl, smile"],
+    ["1girl,", "1girl, smile"],
+    ["1girl, ", "1girl, smile"],
+    ["1girl\n", "1girl,\nsmile"],
+    ["  \n\t", "smile"],
+  ];
+  for (const [prompt, expected] of cases) {
+    let buffer = createTagBuffer("positive", { channel: "positive", revision: 1, anchor: "append" });
+    buffer = addBufferedTag(buffer, bufferedTag("tag:smile", "smile", "smile"));
+    const result = commitTagBuffer(prompt, 1, buffer);
+    assert.equal(result.prompt, expected, JSON.stringify(prompt));
+    assert.ok(!result.prompt.includes(",,"), JSON.stringify(prompt));
+  }
+});
+
+test("tag buffer range replacement normalizes existing comma boundaries", () => {
+  const spaced = "1girl, old fragment, solo";
+  const compact = "1girl,old fragment,solo";
+  const cases = [
+    [spaced, { start: 7, end: 19 }],
+    [spaced, { start: 5, end: 19 }],
+    [spaced, { start: 7, end: 20 }],
+    [spaced, { start: 5, end: 20 }],
+    [compact, { start: 6, end: 18 }],
+  ];
+  for (const [prompt, anchor] of cases) {
+    let buffer = createTagBuffer("positive", { channel: "positive", revision: 2, anchor });
+    buffer = addBufferedTag(buffer, bufferedTag("tag:embarrassed", "embarrassed", "embarrassed"));
+    buffer = addBufferedTag(buffer, bufferedTag("tag:blush", "blush", "blush"));
+    const result = commitTagBuffer(prompt, 2, buffer);
+    assert.equal(result.prompt, "1girl, embarrassed, blush, solo");
+    assert.ok(!result.prompt.includes(",,"));
+  }
+});
+
+test("public PromptTarget and TagBuffer adapt explicitly to runtime state", () => {
+  const publicTarget = {
+    documentId: "document-1",
+    channel: "positive",
+    characterPromptId: "character-1",
+    capturedRevision: 7,
+    anchor: { kind: "range", start: 3, end: 9 },
+  };
+  const runtimeTarget = toRuntimePromptTarget(publicTarget);
+  assert.deepEqual(runtimeTarget, {
+    channel: "positive",
+    revision: 7,
+    anchor: { start: 3, end: 9 },
+  });
+  assert.deepEqual(
+    toPublicPromptTarget(runtimeTarget, {
+      documentId: publicTarget.documentId,
+      characterPromptId: publicTarget.characterPromptId,
+    }),
+    publicTarget,
+  );
+
+  const publicBuffer = {
+    id: "buffer-1",
+    target: publicTarget,
+    items: [
+      {
+        id: "item-1",
+        tagId: "tag:blush",
+        naiText: "blush",
+        category: "general",
+        weightSyntax: "numeric",
+        numericWeight: 1.2,
+        order: 0,
+        selectedFrom: "dictionary",
+      },
+    ],
+    state: "open",
+    openedAt: "2026-07-10T00:00:00+09:00",
+  };
+  const runtimeBuffer = toRuntimeTagBuffer(publicBuffer);
+  assert.equal(runtimeBuffer.items[0].rendered, "1.2::blush::");
+  const merged = mergeRuntimeTagBuffer(publicBuffer, runtimeBuffer, "committed");
+  assert.equal(merged.state, "committed");
+  assert.deepEqual(merged.items, publicBuffer.items);
+});
+
+test("public GenerationSettings remains the persisted contract", () => {
+  const publicSettings = {
+    model: "nai-diffusion-4-5-full",
+    mode: "anime",
+    width: 1024,
+    height: 1024,
+    steps: 28,
+    guidance: 6,
+    sampler: "k_euler_ancestral",
+    noiseSchedule: "karras",
+    nSamples: 1,
+    qualityToggle: false,
+    seedMode: "locked",
+    seed: 42,
+    extraNoiseSeed: 43,
+    cfgRescale: 0,
+    dynamicThresholding: false,
+    autoSmea: false,
+    ucPresetId: 3,
+  };
+  const runtime = toRuntimeGenerationSettings(publicSettings);
+  assert.equal(runtime.seed, 42);
+  runtime.guidance = 5.5;
+  runtime.seed = null;
+  const merged = mergeRuntimeGenerationSettings(runtime, publicSettings);
+  assert.equal(merged.guidance, 5.5);
+  assert.equal(merged.seedMode, "random");
+  assert.ok(!Object.hasOwn(merged, "seed"));
+  assert.equal(merged.extraNoiseSeed, 43);
+  assert.equal(merged.ucPresetId, 3);
+});
+
+test("PromptDocument, PresetAsset, and MetadataExtraction use public adapters", () => {
+  const now = "2026-07-10T00:00:00+09:00";
+  const field = (raw, revision) => ({ raw, revision, diagnostics: [], lastEditedAt: now });
+  const publicDocument = {
+    schemaVersion: 1,
+    id: "document-1",
+    title: "adapter test",
+    modelProfileId: "nai-diffusion-4-5-full",
+    base: { positive: field("1girl, solo", 2), negative: field("text", 1) },
+    characterMode: "none",
+    characters: [],
+    appliedPresets: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  const runtimeDocument = toRuntimePromptDocument(publicDocument);
+  assert.equal(runtimeDocument.base.positive.parsed.raw, "1girl, solo");
+  assert.equal(runtimeDocument.base.positive.revision, 2);
+
+  const publicPreset = {
+    id: "preset-1",
+    schemaVersion: 1,
+    exactName: "Exact Name",
+    rawContent: "[Positive]\nsoft lighting, {prompt}\n[Negative]\ntext, {prompt}",
+    rawNameContentSha256: "0".repeat(64),
+    revisionId: "revision-1",
+    sourceRefIds: ["source-1"],
+    kind: "style",
+    derived: {
+      parserVersion: "test",
+      parseStatus: "valid",
+      positivePlaceholderCount: 1,
+      negativePlaceholderCount: 1,
+      positiveMergeMode: "placeholder",
+      negativeMergeMode: "placeholder",
+      artistTagCount: 0,
+      absoluteArtistWeightSum: 0,
+      diagnostics: [],
+      riskCodes: [],
+    },
+    immutable: true,
+    createdAt: now,
+  };
+  const runtimePreset = toRuntimePresetDocument(publicPreset);
+  assert.equal(runtimePreset.rawContent, publicPreset.rawContent);
+  assert.equal(runtimePreset.positivePlaceholderCount, 1);
+
+  const decoded = extractMetadata({
+    source: "stealth_alpha",
+    positive: "1girl",
+    seed: 42,
+    unknownFields: { future_setting: 123 },
+  });
+  const publicExtraction = toPublicMetadataExtraction(decoded, {
+    schemaVersion: 1,
+    id: "extraction-1",
+    sourceImageSha256: "1".repeat(64),
+    parserVersion: "test",
+    signature: { present: false, status: "not_present" },
+    rawMetadata: { original: true },
+    diagnostics: [],
+    extractedAt: now,
+  });
+  assert.equal(publicExtraction.positiveRaw, "1girl");
+  assert.equal(publicExtraction.seed, 42);
+  assert.deepEqual(publicExtraction.unknownFields, { future_setting: 123 });
 });

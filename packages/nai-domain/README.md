@@ -17,6 +17,20 @@ It owns:
 - artist formatting and prompt policy helpers;
 - generation defaults and versioned cost classification.
 
+## Contract imports
+
+Persisted app state and API/service DTOs use the canonical public contract:
+
+```ts
+import type {
+  PromptDocument,
+  GenerationSettings,
+  PresetAsset,
+} from "@nai-prompt-ide/nai-domain/public-contract";
+```
+
+The package root exports short-lived operation projections with a `Runtime*` prefix and explicit adapters such as `toRuntimePromptTarget` and `mergeRuntimeGenerationSettings`. Runtime projections must never be serialized as the app's storage/API contract. See `../../P_CONTRACT_ALIGNMENT.md`.
+
 It does not own:
 
 - UI layout/navigation;

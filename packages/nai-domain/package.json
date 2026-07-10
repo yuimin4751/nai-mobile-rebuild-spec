@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/src/index.d.ts",
       "import": "./dist/src/index.js"
+    },
+    "./public-contract": {
+      "types": "./dist/src/public-contract.d.ts",
+      "import": "./dist/src/public-contract.js"
     }
   },
   "scripts": {

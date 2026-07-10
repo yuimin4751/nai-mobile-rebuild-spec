@@ -10,7 +10,7 @@ This folder is the domain contract for the clean rebuild. The discarded app code
 
 - `A_PRODUCT_REQUIREMENTS.md`: product and domain requirements, including the requested 30 topics.
 - `B_GLOSSARY.md`: domain vocabulary.
-- `C_domain-types.ts`: framework-free TypeScript contracts. This is type-only domain code, not UI or React code.
+- `C_domain-types.ts`: compatibility entrypoint for the canonical framework-free public contract in `packages/nai-domain/src/public-contract.ts`.
 - `D_examples.json`: representative records and end-to-end examples.
 - `E_TAG_SEARCH_API.md`: tag server HTTP contract.
 - `F_SEARCH_RANKING.md`: exact deterministic and semantic ranking rules.
@@ -23,6 +23,7 @@ This folder is the domain contract for the clean rebuild. The discarded app code
 - `M_UI_SPEC_CONFLICTS.md`: conflicts between the current UI board and domain requirements, with precedence rules.
 - `N_OPEN_DECISIONS_PRIORITIZED.md`: unresolved decisions grouped by implementation, M1, and release timing.
 - `O_PRIVATE_ASSET_HANDOFF.md`: safe private delivery/import/checksum contract for the 21-preset pack.
+- `P_CONTRACT_ALIGNMENT.md`: canonical public-contract authority, runtime projections, and required adapters.
 - `packages/nai-domain/`: pure TypeScript reference implementation with no UI or Android dependency.
 - `scripts/verify-private-assets.mjs`: public verifier that checks the private pack without printing prompt bodies.
 - `assets/PRESET_ASSET_MANIFEST.json`: known preset inventory and provenance.
@@ -38,7 +39,7 @@ All required local handoff material is contained under this folder. The public G
 
 1. Explicit later user decisions recorded with affected vectors/contracts.
 2. Executable conformance vectors in `G_TEST_VECTORS.json`.
-3. `H_NO_GUESSING.md`, `A_PRODUCT_REQUIREMENTS.md`, and the J-O handoff documents.
+3. `H_NO_GUESSING.md`, `A_PRODUCT_REQUIREMENTS.md`, and the J-P handoff documents.
 4. Type/API/ranking contracts and `packages/nai-domain`.
 5. Current v1.2 mockup for layout intent only.
 6. Research notes and source assets referenced here.
@@ -64,6 +65,27 @@ npm test
 ```
 
 The test runner loads the repository-root `G_TEST_VECTORS.json`, executes every vector, and fails on an unknown ID. Generated `dist/` and `node_modules/` directories are intentionally ignored.
+
+### Verified baseline
+
+Last local verification: 2026-07-10 KST
+
+```text
+OS:         Microsoft Windows 11 Pro 10.0.26200 (build 26200)
+Node.js:    24.15.0
+npm:        11.12.1
+TypeScript: 5.9.3
+SQLite:     3.53.1 with STRICT, FTS5, and JSON functions
+
+npm test:   101 passed, 0 failed
+G vectors:  93 executed, 93 passed, 0 skipped
+```
+
+The 101 tests include the 93 machine-readable conformance vectors plus harness, fuzzy, delimiter-boundary, and public/runtime adapter tests. The vector runner tracks every ID and fails if an ID is duplicated, omitted, unsupported, or produces a different partial contract result.
+
+SQLite verification created both schema blocks in memory and ran the exact runtime capability probes from `K_LOCAL_TAG_DB_SCHEMA.sql`. The declared runtime minimum is SQLite 3.37.0 because the schema uses `STRICT` tables. Android implementations must bundle a conforming engine when platform SQLite fails the probes.
+
+GitHub Actions runs the same locked install and test commands on every push and pull request using Node.js 24 on `ubuntu-latest`.
 
 ## Private Pack Check
 

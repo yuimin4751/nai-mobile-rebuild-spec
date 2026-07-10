@@ -125,32 +125,34 @@ export interface RankedTagResult {
   insertEnabled: boolean;
 }
 
-export type BufferAnchor = "append" | SourceSpan;
+export type RuntimeBufferAnchor = "append" | SourceSpan;
 
-export interface PromptTarget {
+/** Ephemeral target used by prompt operations. Never persist this type. */
+export interface RuntimePromptTarget {
   channel: PromptChannel;
   revision: number;
-  anchor: BufferAnchor;
+  anchor: RuntimeBufferAnchor;
 }
 
-export interface BufferedTag {
+/** Render-ready buffer item. Public provenance/weight fields live in PublicBufferedTag. */
+export interface RuntimeBufferedTag {
   id: string;
   tagId: string;
-  canonicalName: string;
   naiText: string;
   rendered: string;
 }
 
-export interface TagBuffer {
+/** Ephemeral operation state. Persist PublicTagBuffer instead. */
+export interface RuntimeTagBuffer {
   channel: PromptChannel;
-  capturedTarget: PromptTarget;
-  items: BufferedTag[];
+  capturedTarget: RuntimePromptTarget;
+  items: RuntimeBufferedTag[];
 }
 
 export interface BufferCommitResult {
   prompt: string;
   revision: number;
-  buffer: TagBuffer;
+  buffer: RuntimeTagBuffer;
   undoUnits: number;
   recentUseTagIds: string[];
 }
@@ -208,7 +210,8 @@ export interface CostAssessment {
   reasons: string[];
 }
 
-export interface GenerationSettings {
+/** Minimal settings projection consumed by cost/generation operations. */
+export interface RuntimeGenerationSettings {
   model: string;
   width: number;
   height: number;
@@ -221,8 +224,9 @@ export interface GenerationSettings {
   qualityToggle: boolean;
 }
 
-export interface MetadataInput {
-  source?: "stealth_alpha" | "png_text" | "sidecar";
+/** Decoder output accepted before a canonical PublicMetadataExtraction is built. */
+export interface MetadataDecodeInput {
+  source?: "stealth_alpha" | "png_text" | "png_itxt" | "sidecar" | "unknown";
   positive?: string;
   negative?: string;
   seed?: number;
