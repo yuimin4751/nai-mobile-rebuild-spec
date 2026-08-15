@@ -597,7 +597,7 @@ export interface ModelProfile {
 
 export interface GenerationSettings {
   model: "nai-diffusion-4-5-full";
-  mode: "anime";
+  mode: "anime" | "furry";
   width: number;
   height: number;
   steps: number;
